@@ -66,7 +66,7 @@ def add_record(request):
     form = AddRecordForm(request.POST or None)
     if request.method == "POST":
         if form.is_valid():
-            dd_record = form.save(commit=False)
+            add_record = form.save(commit=False)
             add_record.user = request.user
             add_record.save()
             messages.success(request,"Customer Added Successfully!")
