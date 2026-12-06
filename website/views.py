@@ -1,4 +1,4 @@
-from django.shortcuts import render ,redirect
+from django.shortcuts import render ,redirect ,get_object_or_404
 from django.contrib.auth import authenticate , login ,logout 
 from django.contrib import messages 
 from .forms import SignUpForm ,AddRecordForm
@@ -47,14 +47,14 @@ def register_user(request):
 
 @login_required
 def customer_record(request,pk):
-    customer_record = Record.objects.get( id=pk)
+    customer_record =  get_object_or_404(Record,id=pk,user=request.user)
     return render( request ,'record.html',{"customer_record":customer_record}) 
 
 @login_required
 def delete_customer(request,pk):
     if request.method == 'POST':
 
-        delete_it = Record.objects.get(id = pk)
+        delete_it = get_object_or_404(Record,id=pk,user=request.user)
         delete_it.delete()
         messages.success(request,"Customers has been deleted")
     return redirect("home")
@@ -63,14 +63,16 @@ def add_record(request):
     form = AddRecordForm(request.POST or None)
     if request.method == "POST":
         if form.is_valid():
-            add_record = form.save()
+            dd_record = form.save(commit=False)
+            add_record.user = request.user
+            add_record.save()
             messages.success(request,"Customer Added Successfully!")
             return redirect("home")
 
     return render( request ,'add_record.html',{"form":form}) 
 @login_required
 def update_record(request,pk):
-    current_record = Record.objects.get(id=pk)
+    current_record = get_object_or_404(Record,id=pk,user=request.user)
     form = AddRecordForm(request.POST or None,instance= current_record)
     if form.is_valid():
         form.save()
