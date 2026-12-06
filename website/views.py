@@ -11,7 +11,10 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 # Create your views here.
 
 def home(request):
-    records =  Record.objects.filter(user=request.user)
+    if request.user.is_authenticated:
+        records = Record.objects.filter(user=request.user)
+    else:
+        records = Record.objects.none()
 
     if request.method == 'POST':
         username = request.POST['username']
